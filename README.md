@@ -2,7 +2,7 @@
 
 Simulation code, trained estimator weights and per-episode results for the paper
 
-> W. Wang, *Degradation-Aware Multimodal Fusion for Robust Robotic Manipulation Control under Visual Sensor Corruption*, submitted to *Actuators* (MDPI), 2026.
+> X. Zhong, *Degradation-Aware Multimodal Fusion for Robust Robotic Manipulation Control under Visual Sensor Corruption*, submitted to *Actuators* (MDPI), 2026.
 
 ## Contents
 
