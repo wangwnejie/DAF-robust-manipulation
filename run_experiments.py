@@ -1,9 +1,9 @@
 """Reproduces the closed-loop experiments of the paper.
 
-Usage (from the src folder):
+Usage (from the repository folder):
     python run_experiments.py              # full study (about 1.5 h on 2 CPU cores)
     python run_experiments.py --quick      # smoke test with 2 episodes per condition
-    python run_experiments.py --use-pretrained   # skip estimator training, load ../models/est_seed*.pt
+    python run_experiments.py --use-pretrained   # skip estimator training, load est_seed*.pt
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
@@ -12,7 +12,7 @@ import numpy as np, pandas as pd, torch
 import ctrl, estimator
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = os.path.join(HERE, '..', 'results'); MOD = os.path.join(HERE, '..', 'models')
+RES = HERE; MOD = HERE
 os.makedirs(RES, exist_ok=True); os.makedirs(MOD, exist_ok=True)
 
 ap = argparse.ArgumentParser()

@@ -1,4 +1,4 @@
-"""Redraws Figures 3-5 of the paper from the result files in ../results."""
+"""Redraws Figures 3-5 of the paper from the result files in this folder."""
 import glob
 import matplotlib
 matplotlib.use("Agg")
@@ -12,8 +12,8 @@ def check_figure(*a, **k):
     pass
 import os, json, numpy as np, pandas as pd
 import matplotlib.pyplot as plt
-W = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-S = json.load(open(W + "/results/summary.json"))
+W = os.path.dirname(os.path.abspath(__file__))
+S = json.load(open(W + "/summary.json"))
 NAMES = {'direct': 'Direct visual', 'fixed': 'Fixed-gain fusion', 'kf': 'Standard KF', 'daf': 'DAF (proposed)',
          'daf_noAR': 'DAF w/o adaptive R', 'daf_noGate': 'DAF w/o gating', 'daf_noSched': 'DAF w/o scheduling', 'daf_noF': 'DAF w/o force'}
 COL = {'direct': '#9467BD', 'fixed': '#E8710A', 'kf': '#2CA02C', 'daf': '#1F8FE5'}
@@ -21,8 +21,8 @@ MK = {'direct': 'v', 'fixed': 's', 'kf': '^', 'daf': 'o'}
 LS = {'direct': ':', 'fixed': '--', 'kf': '-.', 'daf': '-'}
 CT = ['Blur', 'Noise', 'Occlusion', 'Low light', 'Dropout']
 nseed = len(S['seeds'])
-ts = pd.read_csv(W + "/results/success_by_type_sev.csv")
-d = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(W + "/results/eval_seed*.csv"))], ignore_index=True)
+ts = pd.read_csv(W + "/success_by_type_sev.csv")
+d = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(W + "/eval_seed?.csv"))], ignore_index=True)
 
 # ---------------- Figure 3 ----------------
 # Shows: Success rate vs corruption severity (0 = clean, 1-3) in six panels (blur, noise, occlusion, low light, dropout, all), four methods (direct, fixed-gain, standard KF, DAF); DAF stays highest as severity rises, largest gap under dropout.
@@ -53,8 +53,8 @@ for a, l in zip(axs.flat, 'abcdef'): panel_letter(a, l)
 h, l = axs[0, 0].get_legend_handles_labels()
 fig.tight_layout(rect=(0, 0.06, 1, 1))
 fig.legend(h, l, loc='lower center', ncol=4, fontsize=8, bbox_to_anchor=(0.5, 0.0))
-fig.savefig(W + '/figures/Figure4_success_severity.png', dpi=400)
-check_figure(fig, W + '/figures/Figure4_success_severity.png', final_width_in=7.2, min_pt=7)
+fig.savefig(W + '/Figure4_success_severity.png', dpi=400)
+check_figure(fig, W + '/Figure4_success_severity.png', final_width_in=7.2, min_pt=7)
 plt.close(fig)
 
 # ---------------- Figure 4 ----------------
@@ -82,8 +82,8 @@ axs[0].set_title('Contact impact', loc='left'); axs[1].set_title('Actuator effor
 panel_letter(axs[0], 'a', dx=-0.62); panel_letter(axs[1], 'b')
 goodness_arrow(axs[1], 'lower = better', loc='lower right', axis='x')
 fig.tight_layout()
-fig.savefig(W + '/figures/Figure5_force_torque.png', dpi=400)
-check_figure(fig, W + '/figures/Figure5_force_torque.png', final_width_in=7.2, min_pt=7)
+fig.savefig(W + '/Figure5_force_torque.png', dpi=400)
+check_figure(fig, W + '/Figure5_force_torque.png', final_width_in=7.2, min_pt=7)
 plt.close(fig)
 
 # ---------------- Figure 5 ----------------
@@ -93,7 +93,7 @@ plt.close(fig)
 # 2. Panel a: frames pooled over seeds and binned into 20 quantile bins of predicted sigma; points = bin median sigma vs root-mean-square error.
 # 3. Panel b: median predicted sigma per corruption type and severity (validation set contains severities 1-2 only, as used in training); occlusion and dropout hit only some frames, so their medians stay near clean.
 cal = []
-for f_ in sorted(glob.glob(W + "/results/calib_seed*.npz")):
+for f_ in sorted(glob.glob(W + "/calib_seed*.npz")):
     c_ = np.load(f_); cal.append(pd.DataFrame(dict(seed=int(f_[-5]), abs_err=np.abs(c_['err'][:, 0]) / 5 * 1000, sigma=np.exp(0.5 * c_['lv'][:, 0]) / 5 * 1000, ct=c_['ct'], sv=c_['sv'])))
 cal = pd.concat(cal)
 fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.9))
@@ -124,6 +124,6 @@ ax.legend(handles=[Patch(fc='white', ec='#333333', label='Severity 1'), Patch(fc
 ax.set_title('Predicted uncertainty by corruption', loc='left')
 panel_letter(axs[0], 'a'); panel_letter(axs[1], 'b')
 fig.tight_layout()
-fig.savefig(W + '/figures/Figure3_calibration.png', dpi=400)
-check_figure(fig, W + '/figures/Figure3_calibration.png', final_width_in=7.2, min_pt=7)
+fig.savefig(W + '/Figure3_calibration.png', dpi=400)
+check_figure(fig, W + '/Figure3_calibration.png', final_width_in=7.2, min_pt=7)
 plt.close(fig)

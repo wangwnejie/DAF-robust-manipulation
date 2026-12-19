@@ -1,7 +1,7 @@
 import os, json, glob, numpy as np, pandas as pd
 from scipy.stats import wilcoxon
-W = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-files = sorted(glob.glob(W + "/results/eval_seed*.csv"))
+W = os.path.dirname(os.path.abspath(__file__))
+files = sorted(glob.glob(W + "/eval_seed?.csv"))
 d = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
 d['clean'] = d.ctype == -1
 seeds = sorted(d.seed.unique())
@@ -26,7 +26,7 @@ for col, src, fn in [('success', cln, 'mean'), ('success', cor, 'mean'), ('pos_e
 # per corruption type and severity success (mean over seeds)
 ts = cor.groupby(['method', 'seed', 'ctype', 'sev']).success.mean().reset_index()
 ts_m = ts.groupby(['method', 'ctype', 'sev']).success.agg(['mean', 'std']).reset_index()
-ts_m.to_csv(W + "/results/success_by_type_sev.csv", index=False)
+ts_m.to_csv(W + "/success_by_type_sev.csv", index=False)
 # per task
 tk = cor.groupby(['method', 'seed', 'task']).success.mean().groupby(['method', 'task']).agg(['mean', 'std']).reset_index()
 # paired Wilcoxon over cells (task x ctype x sev x seed)
@@ -44,7 +44,7 @@ for a, b, c in [('daf', 'kf', 'success'), ('daf', 'fixed', 'success'), ('daf', '
 over = cor.assign(o=cor.peak_force > 15).groupby(['method', 'seed']).o.mean().groupby('method').agg(['mean', 'std'])
 # calibration
 cal = []
-for f in sorted(glob.glob(W + "/results/calib_seed*.npz")):
+for f in sorted(glob.glob(W + "/calib_seed*.npz")):
     c = np.load(f); e = np.abs(c['err'][:, 0]) / 5 * 1000; s = np.exp(0.5 * c['lv'][:, 0]) / 5 * 1000
     cal.append(pd.DataFrame(dict(seed=int(f[-5]), abs_err=e, sigma=s, ct=c['ct'], sv=c['sv'])))
 cal = pd.concat(cal)
@@ -58,4 +58,4 @@ out = dict(seeds=[int(s) for s in seeds], n_episodes=int(len(d)), tab=tab, tests
            type_sev={f"{r.method}|{int(r.ctype)}|{int(r.sev)}": (float(r['mean']), float(r['std'])) for _, r in ts_m.iterrows()},
            calib=dict(spearman=float(rho), coverage_2sigma=cov,
                       by=[dict(ct=int(r.ct), sv=int(r.sv), err=float(r.err_med), sig=float(r.sig_med)) for _, r in sig_by.iterrows()]))
-json.dump(out, open(W + "/results/summary.json", "w"), indent=1)
+json.dump(out, open(W + "/summary.json", "w"), indent=1)
